@@ -41,9 +41,7 @@ htmlcov/
 *.log
 
 # Project-Specific
-# Large PDF files in data/pdfs/ (users provide their own)
-data/pdfs/*.pdf
-
+# Note: data/pdfs/ PDFs ARE committed (example files for testing)
 # Note: data/processed/ folder IS committed (Markdown files + cache)
 
 # Temporary Files
