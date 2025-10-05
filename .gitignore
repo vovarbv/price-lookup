@@ -1,0 +1,52 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyc
+*.pyo
+*.so
+
+# Distribution / Packaging
+build/
+dist/
+*.egg-info/
+*.egg
+
+# Virtual Environments
+venv/
+env/
+.venv/
+ENV/
+
+# Secrets & Environment Variables
+.env
+
+# IDEs
+.vscode/
+.idea/
+.claude/
+.mcp/
+*.swp
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Logs
+*.log
+
+# Project-Specific
+# Large PDF files in data/pdfs/ (users provide their own)
+data/pdfs/*.pdf
+
+# Note: data/processed/ folder IS committed (Markdown files + cache)
+
+# Temporary Files
+*_backup
+*_old
+*.tmp

@@ -1,0 +1,16 @@
+{
+  "PriceAnnex.xlsx.pdf": {
+    "sha256": "93cb55846da79a860355cf649dd324616ed875f26ab4df48dc1f1e53e4409906",
+    "converted_at": "2025-10-04T21:45:41.878231",
+    "output_file": "PriceAnnex.xlsx.md",
+    "characters": 136205,
+    "file_size_bytes": 137360
+  },
+  "FedEx_Standard_List_Rates_2025.pdf": {
+    "sha256": "3eb4ac7fccd9e3acceb941acb617b6722fbee984bdaf79e310b9f671aa4abf10",
+    "converted_at": "2025-10-04T21:57:23.112327",
+    "output_file": "FedEx_Standard_List_Rates_2025.md",
+    "characters": 612165,
+    "file_size_bytes": 614496
+  }
+}
