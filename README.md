@@ -9,49 +9,80 @@ Extract prices from complex PDF pricing tables using free-form queries without h
 
 ### The Solution: 3-Step Pipeline
 
+```mermaid
+%%{init: {'theme':'base', 'themeVariables': { 'primaryColor':'#e1f5ff','primaryTextColor':'#1a1a1a','primaryBorderColor':'#0288d1','lineColor':'#0288d1','secondaryColor':'#f3e5f5','tertiaryColor':'#e8f5e9','fontSize':'14px'}}}%%
+
+flowchart TB
+    subgraph preprocessing["⚙️ STEP 1: Preprocessing (One-Time)"]
+        direction TB
+        pdf["📄 Raw PDF Document<br/><br/>Complex pricing tables<br/>Multi-page layouts<br/>Nested structures"]
+        parser["🔧 LlamaParse API<br/><br/>Table-optimized parsing<br/>Structure preservation<br/>High-accuracy OCR"]
+        pdf -->|"Upload & Parse"| parser
+    end
+    
+    subgraph storage["💾 STEP 2: Data Storage (Cached)"]
+        direction TB
+        markdown["📝 Markdown Files<br/><br/>Clean HTML tables<br/>Preserved formatting<br/>AI-ready text"]
+        cache["⚡ SHA256 Cache<br/><br/>Conversion metadata<br/>Prevents re-processing"]
+        markdown -.->|"Tracked by"| cache
+    end
+    
+    subgraph extraction["🤖 STEP 3: AI Extraction (Runtime)"]
+        direction TB
+        query["🔍 User Query<br/><br/>Free-form natural language<br/>No format restrictions"]
+        ai["✨ Gemini 2.5 Pro<br/><br/>Context understanding<br/>Precise price extraction<br/>Structured JSON output"]
+        result["✅ Price Result<br/><br/>Standardized format<br/>Reference citation<br/>Confidence details"]
+        query -->|"Query + Document"| ai
+        ai -->|"Extract & Validate"| result
+    end
+    
+    parser -->|"Generate"| markdown
+    markdown -->|"Load into memory"| ai
+    
+    style pdf fill:#fff3e0,stroke:#f57c00,stroke-width:3px,color:#1a1a1a
+    style parser fill:#e3f2fd,stroke:#1976d2,stroke-width:3px,color:#1a1a1a
+    style markdown fill:#e8f5e9,stroke:#388e3c,stroke-width:3px,color:#1a1a1a
+    style cache fill:#f3e5f5,stroke:#7b1fa2,stroke-width:2px,color:#1a1a1a,stroke-dasharray: 5 5
+    style query fill:#fff9c4,stroke:#f9a825,stroke-width:3px,color:#1a1a1a
+    style ai fill:#e1f5fe,stroke:#0277bd,stroke-width:3px,color:#1a1a1a
+    style result fill:#c8e6c9,stroke:#2e7d32,stroke-width:4px,color:#1a1a1a
+    
+    style preprocessing fill:#fafafa,stroke:#616161,stroke-width:2px
+    style storage fill:#fafafa,stroke:#616161,stroke-width:2px
+    style extraction fill:#fafafa,stroke:#616161,stroke-width:2px
 ```
-┌─────────────┐     ┌──────────────┐     ┌─────────────┐     ┌──────────┐
-│   Raw PDF   │────▶│  LlamaParse  │────▶│  Markdown   │────▶│ AI Price │
-│ (data/pdfs) │     │ (Preprocess) │     │ (processed) │     │ Extractor│
-└─────────────┘     └──────────────┘     └─────────────┘     └──────────┘
-     Tables              Accurate             Clean              $267.40
-                      structure parsing       tables           (CORRECT)
-```
 
-**Step 1: PDF Parsing** (One-time preprocessing)
-- **Tool:** LlamaParse API with table-optimized settings
-- **Why:** Preserves complex table structures accurately
-- **Output:** Markdown files with preserved table structure
-- **Caching:** SHA256-based cache prevents redundant API calls
+### Architecture Highlights
 
-**Step 2: Data Storage** (No database required)
-- **Format:** Processed Markdown files in `data/processed/`
-- **Why:** Text format works directly with AI models, no schema needed
-- **Caching:** Documents cached in memory for repeat queries
+| Stage | Component | Purpose | Performance |
+|-------|-----------|---------|-------------|
+| **1️⃣ Preprocessing** | LlamaParse | Accurate table extraction from PDFs | One-time cost |
+| **2️⃣ Storage** | Markdown + Cache | Fast document loading | Instant access |
+| **3️⃣ Extraction** | Gemini 2.5 Pro | Intelligent price finding | 1-3 seconds |
 
-**Step 3: AI Extraction** (Runtime)
-- **Model:** Google Gemini 2.5 Pro (via OpenRouter)
-- **How:** AI reads entire document + query → extracts price from context
-- **Why AI:** Adapts to ANY document format without code changes
-- **Output:** Structured JSON (validated by Pydantic models)
+### Key Benefits
 
-### Key Design Decisions
+**🎯 Accuracy**
+- LlamaParse preserves complex table structures
+- AI understands context and relationships
+- Structured output validation
 
-**Why preprocess PDFs with LlamaParse?**
-- Standard PDF libraries struggle with complex table structures
-- LlamaParse preserves table formatting → more accurate price extraction
-- One-time preprocessing cost → unlimited queries afterward
+**⚡ Performance**
+- One-time PDF preprocessing
+- In-memory document caching
+- Fast AI inference (~1-3s)
 
-**Why AI instead of regex/parsing?**
-- ✅ Works with different documents WITHOUT code changes
-- ✅ Handles variations in query phrasing naturally
-- ✅ No complex parsing logic to maintain
-- ✅ Fast to implement (3-6 hours as per TASK.md)
+**🔧 Flexibility**
+- Works with ANY pricing document
+- No code changes needed
+- Natural language queries
 
-**Trade-offs:**
-- ⚡ Speed: 1-3s per query (AI call)
-- 💰 Cost: ~$0.002-0.005 per query (Gemini 2.5 Pro)
-- 📊 Accuracy: High for well-structured tables after LlamaParse preprocessing
+**💰 Cost-Effective**
+- Preprocessing cached (no repeat costs)
+- ~$0.002-0.005 per query
+- Free document storage
+
+---
 
 ## Quick Start
 
@@ -96,6 +127,8 @@ python scripts/convert_pdfs.py
 python cli.py "FedEx 2Day, Zone 5, 3 lb" FedEx_Standard_List_Rates_2025.pdf
 # Output: 💰 Price: $39.85
 ```
+
+---
 
 ## Installation
 
@@ -148,6 +181,8 @@ cp .env.example .env
 - Sign up at [LlamaCloud](https://cloud.llamaindex.ai/)
 - Get your API key from [https://cloud.llamaindex.ai/](https://cloud.llamaindex.ai/)
 - Add as `LLAMA_CLOUD_API_KEY` in `.env`
+
+---
 
 ## PDF Preprocessing (Required)
 
@@ -205,6 +240,8 @@ When you run the script:
 2. If match → skips conversion (fast, free)
 3. If different → reconverts (ensures accuracy)
 4. Updates cache with new hash
+
+---
 
 ## Usage
 
@@ -320,6 +357,8 @@ curl -X POST http://localhost:5000/price \
 - `GET /documents` - List available documents
 - `GET /` - API documentation
 
+---
+
 ## Supported Query Formats
 
 The AI understands various query formats naturally:
@@ -334,6 +373,8 @@ The AI understands various query formats naturally:
 ✅ overnight zone 2 10 pounds
 ```
 
+---
+
 ## Universal Design
 
 Works with **any pricing document**:
@@ -347,47 +388,57 @@ Works with **any pricing document**:
 
 **No code changes needed** - just provide the document!
 
+---
+
 ## Project Structure
 
 ```
 .
-├── price_lookup/              # Main package
-│   ├── __init__.py           # Public API exports
-│   ├── core.py               # PriceSearcher class and functions
-│   └── models.py             # Pydantic models (PriceResponse)
-├── scripts/                   # Utility scripts
-│   └── convert_pdfs.py       # PDF to Markdown converter (LlamaParse)
-├── data/                      # Data directory
-│   ├── pdfs/                 # Raw PDF files (source)
+├── price_lookup/                   # Main package
+│   ├── __init__.py                 # Public API exports
+│   ├── core.py                     # PriceSearcher class and functions
+│   └── models.py                   # Pydantic models (PriceResponse)
+├── scripts/                        # Utility scripts
+│   └── convert_pdfs.py             # PDF to Markdown converter (LlamaParse)
+├── data/                           # Data directory
+│   ├── pdfs/                       # Raw PDF files (source)
 │   │   ├── FedEx_Standard_List_Rates_2025.pdf
 │   │   └── PriceAnnex.xlsx.pdf
-│   └── processed/            # Processed Markdown files (use these!)
+│   └── processed/                  # Processed Markdown files (use these!)
 │       ├── FedEx_Standard_List_Rates_2025.md
 │       └── PriceAnnex.xlsx.md
-├── tests/                     # Test suite
-│   ├── test_task_requirements.py  # TASK.md sample queries
-│   ├── test_fedex_rates.py        # Additional FedEx rate tests
-│   ├── test_spare_parts.py        # Spare parts catalog tests (EUR)
-│   ├── test_consensus.py          # Consensus validation tests
-│   └── test_conversion_cache.py   # Cache integrity validation
-├── docs/                      # Documentation
-│   ├── TASK.md               # Original requirements
-│   └── SOLUTION.md           # Detailed solution architecture
-├── cli.py                     # Command-line interface
-├── api.py                     # REST API server
-├── requirements.txt           # Python dependencies
-├── .env.example              # Environment variable template
-├── .gitignore                # Git ignore rules
-└── README.md                 # This file
+├── tests/                          # Test suite
+│   ├── test_task_requirements.py   # TASK.md sample queries
+│   ├── test_fedex_rates.py         # Additional FedEx rate tests
+│   ├── test_spare_parts.py         # Spare parts catalog tests (EUR)
+│   ├── test_consensus.py           # Consensus validation tests
+│   └── test_conversion_cache.py    # Cache integrity validation
+├── docs/                           # Documentation
+│   ├── TASK.md                     # Original requirements
+│   └── SOLUTION.md                 # Detailed solution architecture
+├── cli.py                          # Command-line interface
+├── api.py                          # REST API server
+├── requirements.txt                # Python dependencies
+├── .env.example                    # Environment variable template
+├── .gitignore                      # Git ignore rules
+└── README.md                       # This file
 ```
+
+---
 
 ## Implementation Details
 
-### Core Function (price_lookup/core.py:404)
+### Core Function (price_lookup/core.py:397)
 ```python
-def get_price(query: str, document_path: str) -> str:
+def get_price(query: str, document_path: str = None, api_key: str = None, model: str = None) -> str:
     """
-    Main API as per TASK.md: get_price(line: str)
+    Main API - extracts price from pricing document.
+
+    Args:
+        query: Natural language query (e.g., "FedEx 2Day, Zone 5, 3 lb")
+        document_path: Path to document (defaults to env var DOCUMENT_PATH)
+        api_key: OpenRouter API key (defaults to env var OPENROUTER_API_KEY)
+        model: AI model to use (defaults to env var MODEL)
 
     1. Load document (cached in memory after first load)
     2. Send query + full document to AI model
@@ -405,7 +456,7 @@ def get_price(query: str, document_path: str) -> str:
 - SHA256 caching prevents redundant conversions
 - Converts once, query unlimited times
 
-### AI Prompt Strategy (price_lookup/core.py:197)
+### AI Prompt Strategy (price_lookup/core.py:190)
 ```
 System: "Find EXACT price from table. NO calculations.
          Match query parameters PRECISELY.
@@ -421,6 +472,8 @@ Response: {"price": "$39.85",
 - Temperature: 0.0 (deterministic)
 - Format: JSON object (validated by Pydantic)
 - No RAG/embeddings needed - AI reads full document
+
+---
 
 ## Testing
 
@@ -465,6 +518,8 @@ This test verifies:
 ✅ PASS: Markdown files valid
 ✅ PASS: Cache completeness
 ```
+
+---
 
 ## Configuration
 
@@ -530,6 +585,8 @@ python tests/test_consensus.py
 - Single call mode: ~$0.001 per query
 - Consensus mode: ~$0.002-0.005 per query (2-5x calls)
 
+---
+
 ## Available Models
 
 Change the model in `.env`:
@@ -541,12 +598,16 @@ Change the model in `.env`:
 
 See all models at: https://openrouter.ai/models
 
+---
+
 ## Performance
 
 - **First query:** ~2-5 seconds (document load + AI processing)
 - **Subsequent queries:** ~1-2 seconds (cached document)
 - **API response time:** ~1-3 seconds average
 - **Cost:** ~$0.002-0.005 per query (Gemini 2.5 Pro)
+
+---
 
 ## Error Handling
 
@@ -558,13 +619,20 @@ Common errors:
 
 All errors return clear error messages with suggestions.
 
+---
+
 ## TASK.md Requirements Met
 
-✅ **Function:** `get_price(line: str)` returns single price (price_lookup/core.py:404)
+✅ **Function:** `get_price(query, document_path, ...)` returns single price (price_lookup/core.py:397)
+
 ✅ **Demo:** CLI (`python cli.py`), HTTP API (`python api.py`), Python function
+
 ✅ **Free-form input:** Handles varied query formats (see tests/test_task_requirements.py)
+
 ✅ **Prices from PDF tables:** LlamaParse preprocessing ensures accurate table extraction
+
 ✅ **No code changes for different documents:** AI adapts to any pricing format automatically
+
 ✅ **Time estimate:** Core implementation ~3-6 hours (per TASK.md goal)
 
 ### How it addresses "parse PDF, store data, find answer":
@@ -572,14 +640,20 @@ All errors return clear error messages with suggestions.
 2. **Store data:** Processed Markdown files + in-memory document cache
 3. **Find answer:** AI model matches query to table data → extracts price
 
+---
+
 ## Documentation
 
 - **[TASK.md](docs/TASK.md)** - Original project requirements
 - **[SOLUTION.md](docs/SOLUTION.md)** - Detailed solution architecture and design decisions
 
+---
+
 ## License
 
 MIT License - Free for commercial and personal use
+
+---
 
 ## Support
 
